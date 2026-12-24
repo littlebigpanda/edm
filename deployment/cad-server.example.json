@@ -1,0 +1,4 @@
+{
+  "base": "https://edm.example.internal",
+  "ca_file": "enterprise-ca.pem"
+}

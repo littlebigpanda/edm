@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "ACadSharp": {
+        "type": "Direct",
+        "requested": "[3.8.67, 3.8.67]",
+        "resolved": "3.8.67",
+        "contentHash": "hL3lsR42QTV37+pVobmg0QZM5c4g9iGPK6r2qgSh86KADyyXnZku/CPsPi53lxVp4kxWfuoVt8k+w1AY8CsHMQ=="
+      }
+    },
+    "net10.0/linux-x64": {},
+    "net10.0/win-x64": {}
+  }
+}

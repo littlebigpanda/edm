@@ -1,0 +1,163 @@
+name: ruite-edm
+x-app: &app
+  image: ${EDM_IMAGE:-ruite-edm:development}
+  platform: linux/amd64
+  init: true
+  restart: unless-stopped
+  read_only: true
+  tmpfs: ["/tmp:size=256m,mode=1777"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges=true"]
+  pids_limit: 128
+  environment: &environment
+    EDM_ENTERPRISE_APPROVALS: ${EDM_ENTERPRISE_APPROVALS:-0}
+    EDM_ROLE_PILOT_ENABLED: ${EDM_ROLE_PILOT_ENABLED:-0}
+    EDM_OCR_ENABLED: ${EDM_OCR_ENABLED:-0}
+    EDM_OCR_LANGUAGE: ${EDM_OCR_LANGUAGE:-chi_sim+eng}
+    EDM_TITLE_BLOCK_AUTO: ${EDM_TITLE_BLOCK_AUTO:-1}
+    EDM_SEPARATE_INDEX: "1"
+    EDM_STEP_TIMEOUT_SECONDS: ${EDM_STEP_TIMEOUT_SECONDS:-300}
+    EDM_OCR_RENDER_SECONDS: ${EDM_OCR_RENDER_SECONDS:-30}
+    EDM_OCR_PAGE_SECONDS: ${EDM_OCR_PAGE_SECONDS:-60}
+    EDM_OCR_PAGES_PER_BATCH: ${EDM_OCR_PAGES_PER_BATCH:-3}
+    EDM_TEXT_EXTRACT_SECONDS: ${EDM_TEXT_EXTRACT_SECONDS:-45}
+    PGHOST: db
+    PGPORT: "5432"
+    PGUSER: edm
+    PGDATABASE: edm
+    PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    EDM_ALLOWED_HOSTS: ${EDM_ALLOWED_HOSTS:-localhost,127.0.0.1}
+    EDM_HTTPS: ${EDM_HTTPS:-0}
+    EDM_TRUST_PROXY: ${EDM_TRUST_PROXY:-0}
+    EDM_CSRF_TRUSTED_ORIGINS: ${EDM_CSRF_TRUSTED_ORIGINS:-}
+    EDM_RUNTIME: /data
+    EDM_ERP_ENABLED: ${EDM_ERP_ENABLED:-0}
+    EDM_PAPER_COPIES_ENABLED: ${EDM_PAPER_COPIES_ENABLED:-0}
+    EDM_EXECUTION_REMINDERS_ENABLED: ${EDM_EXECUTION_REMINDERS_ENABLED:-1}
+    EDM_ISSUE_REMINDERS_ENABLED: ${EDM_ISSUE_REMINDERS_ENABLED:-1}
+    EDM_APPROVAL_REMINDERS_ENABLED: ${EDM_APPROVAL_REMINDERS_ENABLED:-1}
+    EDM_DISTRIBUTION_REMINDERS_ENABLED: ${EDM_DISTRIBUTION_REMINDERS_ENABLED:-1}
+    EDM_DEMO_MODE: ${EDM_DEMO_MODE:-0}
+    EDM_TRIAL_MODE: ${EDM_TRIAL_MODE:-0}
+  volumes: ["edm_data:/data"]
+  networks: [backend]
+  depends_on:
+    db:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:17.11-bookworm@sha256:66aafa11cf15800a3c94763f7e11d1e7b2e37e5e84bc4ce027cb6e1e4bfaf4df
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: edm
+      POSTGRES_USER: edm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    networks: [backend]
+    shm_size: 256mb
+    mem_limit: 2g
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U edm -d edm"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  web:
+    <<: *app
+    build: .
+    networks: [frontend,backend]
+    ports: ["127.0.0.1:${EDM_PORT:-8000}:8000"]
+    mem_limit: 1g
+    cpus: 2
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  worker:
+    <<: *app
+    command: [python, manage.py, preview_worker]
+    mem_limit: 1g
+    cpus: 1
+    healthcheck:
+      test: [CMD, python, scripts/worker_probe.py, --service, preview]
+      interval: 30s
+      timeout: 15s
+      start_period: 30s
+      retries: 3
+    environment:
+      <<: *environment
+      EDM_CONVERTER_URL: http://converter:8090
+      EDM_CONVERTER_TOKEN: ${CONVERTER_TOKEN:?Set CONVERTER_TOKEN in .env}
+    networks: [backend,conversion]
+    depends_on:
+      db:
+        condition: service_healthy
+      converter:
+        condition: service_healthy
+  index-worker:
+    <<: *app
+    command: [python, manage.py, index_worker]
+    mem_limit: 1g
+    cpus: 1
+    networks: [backend]
+    healthcheck:
+      test: [CMD, python, scripts/worker_probe.py, --service, index]
+      interval: 35s
+      timeout: 15s
+      start_period: 45s
+      retries: 3
+  converter:
+    image: ${EDM_IMAGE:-ruite-edm:development}
+    platform: linux/amd64
+    init: true
+    restart: unless-stopped
+    user: "10001:10001"
+    command: [python, scripts/converter_server.py]
+    read_only: true
+    tmpfs: ["/tmp:size=384m,mode=1777"]
+    environment:
+      EDM_CONVERTER_TOKEN: ${CONVERTER_TOKEN:?Set CONVERTER_TOKEN in .env}
+      EDM_STEP_TIMEOUT_SECONDS: ${EDM_STEP_TIMEOUT_SECONDS:-300}
+      EDM_STEP_PRELOAD: ${EDM_STEP_PRELOAD:-1}
+    networks: [conversion]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges=true"]
+    pids_limit: 64
+    mem_limit: 2g
+    cpus: 1
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+  engineering-worker:
+    <<: *app
+    command: [python, manage.py, engineering_worker]
+    mem_limit: 512m
+    cpus: 1
+    healthcheck:
+      test: [CMD, python, scripts/worker_probe.py, --service, engineering]
+      interval: 30s
+      timeout: 15s
+      start_period: 30s
+      retries: 3
+    environment:
+      <<: *environment
+      EDM_CONVERTER_URL: http://converter:8090
+      EDM_CONVERTER_TOKEN: ${CONVERTER_TOKEN:?Set CONVERTER_TOKEN in .env}
+    networks: [backend,conversion]
+    depends_on:
+      db:
+        condition: service_healthy
+      converter:
+        condition: service_healthy
+networks:
+  frontend: {}
+  backend:
+    internal: true
+  conversion:
+    internal: true
+volumes:
+  postgres_data:
+  edm_data:

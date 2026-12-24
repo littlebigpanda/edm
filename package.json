@@ -1,0 +1,26 @@
+{
+  "name": "ruite-edm-m1",
+  "private": true,
+  "version": "0.77.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build_web.mjs",
+    "test:ui": "node --test scripts/*_state_tests.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.0.1",
+    "pdfjs-dist": "5.4.296",
+    "three": "0.180.0",
+    "vue": "3.5.44"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@types/three": "0.180.0",
+    "playwright": "1.56.1",
+    "rollup": "4.59.0",
+    "tesseract.js-core": "7.0.0",
+    "typescript": "5.9.3",
+    "vue-tsc": "3.1.0"
+  }
+}

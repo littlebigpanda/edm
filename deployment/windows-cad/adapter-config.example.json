@@ -1,0 +1,6 @@
+{
+  "isolated_workstation": false,
+  "native_security_profile_confirmed": false,
+  "solidworks": {"enabled": false, "progid": "SldWorks.Application"},
+  "autocad": {"enabled": false, "progid": "AutoCAD.Application", "pdf_plotter": "DWG To PDF.pc3"}
+}
