@@ -4,6 +4,20 @@ EDM 是面向研发、文控和生产岗位的中文 Web 应用。设计人员�
 
 **源码版本 0.77.0**　·　[飞牛 NAS 部署指南](docs/NAS-DEPLOYMENT.md)　·　[容器配置](compose.yaml)　·　[依赖清单](requirements.lock)
 
+## 使用手册
+
+[阅读 PDF](manual/EDM-User-Guide.pdf)　·　[下载 PDF](https://github.com/littlebigpanda/edm/raw/refs/heads/main/manual/EDM-User-Guide.pdf)　·　[下载离线 HTML](https://github.com/littlebigpanda/edm/raw/refs/heads/main/manual/EDM-User-Guide.html)
+
+两种格式共用 62 个操作主题和 22 幅图解。PDF 共 64 页，可点击目录跳转。将 [HTML 文件](manual/EDM-User-Guide.html) 保存到电脑后用浏览器打开，按 `/` 搜索岗位、操作或页码，按 `Esc` 清空搜索。手机上点「目录与搜索」。图解已嵌入文件，可离线阅读。
+
+| 想完成的操作 | 手册页码 |
+| --- | --- |
+| 首次登录、公司与用户、分组授权 | 3–8 |
+| 查阅正式图、建档检入、企业图框与成套识别 | 9–27 |
+| 审批发布、签收换发、工程协作与常见问题 | 28–38 |
+| DWG 拆图、合订 PDF 拆页、CAD 版本对比 | 39–54 |
+| 备份、恢复演练、附件修复与失败重试 | 55–64 |
+
 ## 从一张图纸开始
 
 1. **建立档案**　选择资料区、图号和分类，登记旧图号，上传原件和配套文件。图框识别提供候选值，建档前应逐项核实。
