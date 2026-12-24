@@ -6,9 +6,14 @@ EDM 是面向研发、文控和生产岗位的中文 Web 应用。设计人员�
 
 ## 使用手册
 
-[阅读 PDF](manual/EDM-User-Guide.pdf)　·　[下载 PDF](https://github.com/littlebigpanda/edm/raw/refs/heads/main/manual/EDM-User-Guide.pdf)　·　[下载离线 HTML](https://github.com/littlebigpanda/edm/raw/refs/heads/main/manual/EDM-User-Guide.html)
+| 文档 | 在线阅读 | 下载 PDF | 下载离线 HTML |
+| --- | --- | --- | --- |
+| EDM 操作手册 | [阅读 PDF](manual/EDM-User-Guide.pdf) | [下载 PDF](https://github.com/littlebigpanda/edm/raw/refs/heads/main/manual/EDM-User-Guide.pdf) | [下载离线 HTML](https://github.com/littlebigpanda/edm/raw/refs/heads/main/manual/EDM-User-Guide.html) |
+| 飞牛 NAS 部署说明 | [阅读 PDF](manual/EDM-fnOS-Deployment.pdf) · [查看安装步骤](docs/NAS-DEPLOYMENT.md) | [下载 PDF](https://github.com/littlebigpanda/edm/raw/refs/heads/main/manual/EDM-fnOS-Deployment.pdf) | [下载离线 HTML](https://github.com/littlebigpanda/edm/raw/refs/heads/main/manual/EDM-fnOS-Deployment.html) |
 
-两种格式共用 62 个操作主题和 22 幅图解。PDF 共 64 页，可点击目录跳转。将 [HTML 文件](manual/EDM-User-Guide.html) 保存到电脑后用浏览器打开，按 `/` 搜索岗位、操作或页码，按 `Esc` 清空搜索。手机上点「目录与搜索」。图解已嵌入文件，可离线阅读。
+**飞牛 NAS 部署说明仅适用于全新独立空站。** 已有数据的站点请勿执行首次初始化。
+
+操作手册的两种格式共用 62 个操作主题和 22 幅图解。PDF 共 64 页，可点击目录跳转。将 [HTML 文件](manual/EDM-User-Guide.html) 保存到电脑后用浏览器打开，按 `/` 搜索岗位、操作或页码，按 `Esc` 清空搜索。手机上点「目录与搜索」。图解已嵌入文件，可离线阅读。
 
 | 想完成的操作 | 手册页码 |
 | --- | --- |

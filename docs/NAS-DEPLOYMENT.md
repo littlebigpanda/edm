@@ -13,13 +13,14 @@ uname -m
 docker context show
 docker version
 docker compose version
+curl --version
 docker compose ls -a
 docker volume ls
 docker image ls
 df -h
 ```
 
-- 架构应为 `x86_64`。核对 Docker 指向当前 NAS，Compose 支持 `up --wait`。确认项目名、卷名和镜像标签未被其他服务使用。
+- 架构应为 `x86_64`。核对 Docker 指向当前 NAS，确认有 `curl`，且 `docker compose up` 支持 `--wait`、`--wait-timeout` 和 `--pull never`。检查项目名、卷名和镜像标签是否已被占用。
 - 分开准备源码目录和运行目录。源码目录只放核准的公开项目文件。配置、证书、密码文件和备份留在构建上下文之外。
 - 使用独立数据库、网络与空卷，禁止挂载现有业务卷。为镜像构建、文件增长、全量备份和隔离恢复预留空间。首次验证只开放给获准的测试人员。
 
@@ -36,7 +37,7 @@ docker image inspect edm:0.77.0-check01 --format '{{.Id}} {{.Os}}/{{.Architectur
 
 ## 3. 配置运行参数与 HTTPS
 
-在运行目录新建仅维护账号可读写的 `.env`，权限设为 `0600`。先填入以下非敏感配置。
+在运行目录新建仅维护账号可读写的 `.env`，权限设为 `0600`。可参考 [环境变量示例](../.env.example)，先填入以下非敏感配置。
 
 ```dotenv
 COMPOSE_PROJECT_NAME=edm-sandbox
@@ -53,7 +54,7 @@ EDM_ERP_ENABLED=0
 
 再用受限编辑器写入两个必填值。为 `POSTGRES_PASSWORD` 和 `CONVERTER_TOKEN` 分别生成不同的随机值。避免把明文放入命令历史、仓库或工单。核对终端环境变量没有覆盖文件中的项目名、镜像和凭据。
 
-以同一 NAS 上运行的 HTTPS 反向代理为例，按 [Nginx 模板](../deployment/nginx-edm.conf.example) 设置以下项目。
+以同一 NAS 上运行的 HTTPS 反向代理为例，按 [Nginx 模板](../deployment/nginx-edm.conf.example) 设置以下项目。模板使用 `edm.example.internal` 和端口 `8000`。请同步修改两处 `server_name`、308 跳转地址、证书与私钥路径，并将 `proxy_pass` 改为实际回环地址。检查代理配置通过后再加载。
 
 | 项目 | 核对条件 |
 | --- | --- |
@@ -74,7 +75,7 @@ docker compose config --services
 docker compose ps -a
 ```
 
-确认应用镜像与第 2 节一致，数据库使用 Compose 指定的 PostgreSQL 镜像，项目下没有旧容器。若数据库镜像尚未就绪，执行 `docker compose pull db` 并核对结果。
+确认项目下没有旧容器和已有数据卷。运行目录不含构建源码，初始化前须在当前 Docker 引擎中核实第 2 节的镜像标签与 ID。数据库使用 Compose 指定的 PostgreSQL 镜像。若该镜像尚未就绪，执行 `docker compose pull db` 并核对结果。
 
 通过受限渠道准备首位管理员的初始密码文件。文件仅含一行 12 至 128 位强密码，使用 UTF-8，大小不超过 1024 字节。限制其他用户访问，同时确认容器用户 UID 10001 能读取该文件。用实际登录名、显示名称和密码文件绝对路径替换以下占位值。
 
@@ -83,7 +84,7 @@ sh deployment/initialize-instance.sh \
   '<登录名>' '<显示名称>' '/<受限目录>/<密码文件>'
 ```
 
-只在脚本明确提示首位管理员创建成功后继续。若报错，先检查数据库、卷归属和密码文件权限，勿重复初始化或删除已有卷。
+只在脚本明确提示首位管理员创建成功后继续。若报错，先检查数据库、卷归属和密码文件权限，勿重复初始化或删除已有卷。执行最后一条健康检查时，请将示例域名替换为实际域名。
 
 ```sh
 docker compose up -d --no-build --pull never --wait --wait-timeout 180
@@ -111,4 +112,6 @@ docker compose exec -T web python manage.py verify_integrity
 
 ## 6. 公开版的恢复范围
 
-恢复点必须使用配套程序文件及密钥。公开版仅适用于保存首位管理员建库审计的独立空站，禁止用来接管其他站点或导入其历史恢复点。外部存储发现与自动复制依赖额外的主机服务，公开仓库不提供该服务。独立设备留存请使用完整加密导出。
+恢复时须关闭试用和演示模式，保留唯一一条成功的首位管理员建库记录（`account.bootstrap`），且不能带有旧站清理标记。请保留生成备份时的镜像和有效密钥。系统逐项核对程序文件，即使版本号相同，重新构建的镜像也可能无法匹配。
+
+禁止用公开版接管其他站点或导入其历史恢复点。外部存储发现与自动复制依赖额外的主机服务，公开仓库不提供该服务。独立设备留存请使用完整加密导出。
